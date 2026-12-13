@@ -10,11 +10,12 @@
   /* ── 1. Mappa delle pagine ──────────────────────────────────── */
   const PAGES = [
     { key: 'navAnnualCost', href: 'index.html', match: /index\.html$|^\/$|^$/ },
+    { key: 'navCost2km', href: 'cost2km.html', match: /cost2km\.html$/ },
     { key: 'navBreakeven', href: 'breakeven.html', match: /breakeven\.html$/ },
     { key: 'navCharging', href: 'charging.html', match: /charging\.html$/ },
     { key: 'navRange', href: 'range.html', match: /range\.html$/ },
-    { key: 'navBattery', href: 'battery.html', match: /battery.html$/ },
-    { key: 'navTrip', href: 'trip.html', match: /trip.html$/ },
+    { key: 'navBattery', href: 'battery.html', match: /battery\.html$/ },
+    { key: 'navTrip', href: 'trip.html', match: /trip\.html$/ },
     { key: 'navPrivacy', href: 'privacy.html', match: /privacy\.html$/ },
   ];
 

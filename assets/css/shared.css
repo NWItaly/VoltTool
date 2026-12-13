@@ -714,6 +714,17 @@ input[type=range].soc::-webkit-slider-runnable-track {
   white-space: nowrap;
 }
 
+.rb-annualcost-row .rb-row {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.rb-annualcost-row .rb-row-value {
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
 .rb-row-divider {
   border: none;
   border-top: 1px solid rgba(255, 255, 255, .05);

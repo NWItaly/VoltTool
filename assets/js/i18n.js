@@ -13,6 +13,7 @@ const STRINGS = {
     navRange: 'Ansia da autonomia',
     navBattery: 'Degrado',
     navTrip: 'Viaggio EV',
+    navCost2km: 'Costo per km',
     navPrivacy: 'Informativa sulla privacy',
 
     navShare:       'Condividi',      // it
@@ -108,6 +109,7 @@ const STRINGS = {
     navRange: 'Anxiety over range',
     navBattery: 'Degrade',
     navTrip: 'EV Trip',
+    navCost2km: 'Cost per km',
     navPrivacy: 'Privacy policy',
 
     navShare:       'Share',          // en

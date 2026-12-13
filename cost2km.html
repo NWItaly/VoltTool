@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VoltTool — Costo per km</title>
+    <link rel="stylesheet" href="assets/css/fonts.css">
+    <link rel="stylesheet" href="assets/css/shared.css">
+    <script src="assets/js/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <h3 id="modal-title"></h3>
+            <p id="modal-desc"></p>
+            <input type="number" id="modal-input" step="any" />
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="btn-cancel"></button>
+                <button class="btn btn-primary" id="btn-ok"></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="preset-popup" id="popup-kml">
+        <div class="preset-card" id="pc-kml-city"><span class="pc-icon">🏙️</span><span class="pc-label"></span><span
+                class="pc-value fuel-color">21 km/L</span></div>
+        <div class="preset-card" id="pc-kml-mid"><span class="pc-icon">🚗</span><span class="pc-label"></span><span
+                class="pc-value fuel-color">17 km/L</span></div>
+        <div class="preset-card" id="pc-kml-sport"><span class="pc-icon">🏎️</span><span class="pc-label"></span><span
+                class="pc-value fuel-color">12 km/L</span></div>
+    </div>
+    <div class="preset-popup" id="popup-kwh">
+        <div class="preset-card" id="pc-kwh-city"><span class="pc-icon">🏙️</span><span class="pc-label"></span><span
+                class="pc-value elec-color">12 kWh/100</span></div>
+        <div class="preset-card" id="pc-kwh-extra"><span class="pc-icon">🛣️</span><span class="pc-label"></span><span
+                class="pc-value elec-color">16 kWh/100</span></div>
+        <div class="preset-card" id="pc-kwh-auto"><span class="pc-icon">🛤️</span><span class="pc-label"></span><span
+                class="pc-value elec-color">20 kWh/100</span></div>
+    </div>
+
+    <div class="app">
+        <div class="panel">
+            <div class="guide-box free-accent">
+                <p id="guide-text"></p>
+            </div>
+
+            <div>
+                <div class="section-label" id="sec-mode"></div>
+                <div class="mode-group">
+                    <button class="mode-btn active-free" id="mode-annual" onclick="setMode('annual')"><span
+                            class="dot"></span><span id="mode-annual-label"></span><span
+                            class="mode-icon">↻</span></button>
+                    <button class="mode-btn" id="mode-trip" onclick="setMode('trip')"><span class="dot"></span><span
+                            id="mode-trip-label"></span><span class="mode-icon">↻</span></button>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <div>
+                <div class="section-label" id="sec-distance"></div>
+                <div class="slider-group">
+                    <div class="slider-item">
+                        <div class="slider-header">
+                            <span class="slider-name neutral-color" id="distance-label"></span>
+                            <div class="slider-value-wrap"><span class="slider-value"
+                                    id="distance-display">—</span><button class="edit-btn"
+                                    onclick="openModal('distance')">✏</button></div>
+                        </div>
+                        <input type="range" class="neutral" id="sl-distance" min="5000" max="50000" step="1000"
+                            value="15000">
+                    </div>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <div>
+                <div class="section-label" id="sec-prices"></div>
+                <div class="slider-group">
+                    <div class="slider-item">
+                        <div class="slider-header"><span class="slider-name fuel-color" id="sl-label-fuel-price"></span>
+                            <div class="slider-value-wrap"><span class="slider-value"
+                                    id="fuel-price-display">—</span><button class="edit-btn"
+                                    onclick="openModal('fuelPrice')">✏</button></div>
+                        </div>
+                        <input type="range" class="fuel" id="sl-fuel-price" min="0.50" max="3.50" step="0.01"
+                            value="1.65">
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><span class="slider-name elec-color" id="sl-label-elec-price"></span>
+                            <div class="slider-value-wrap"><span class="slider-value"
+                                    id="elec-price-display">—</span><button class="edit-btn"
+                                    onclick="openModal('elecPrice')">✏</button></div>
+                        </div>
+                        <input type="range" class="elec" id="sl-elec-price" min="0.05" max="0.80" step="0.01"
+                            value="0.30">
+                    </div>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <div>
+                <div class="section-label" id="sec-consumption"></div>
+                <div class="slider-group">
+                    <div class="slider-item">
+                        <div class="slider-header"><span class="slider-name fuel-color"><span id="sl-label-kml"></span>
+                                <div class="preset-wrapper"><button class="preset-btn"
+                                        onclick="togglePopup('popup-kml', this)">▾ preset</button></div>
+                            </span>
+                            <div class="slider-value-wrap"><span class="slider-value" id="kml-display">—</span><button
+                                    class="edit-btn" onclick="openModal('kml')">✏</button></div>
+                        </div>
+                        <input type="range" class="fuel" id="sl-kml" min="4" max="30" step="0.5" value="17">
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-header"><span class="slider-name elec-color"><span id="sl-label-kwh"></span>
+                                <div class="preset-wrapper"><button class="preset-btn"
+                                        onclick="togglePopup('popup-kwh', this)">▾ preset</button></div>
+                            </span>
+                            <div class="slider-value-wrap"><span class="slider-value" id="kwh-display">—</span><button
+                                    class="edit-btn" onclick="openModal('kwh')">✏</button></div>
+                        </div>
+                        <input type="range" class="elec" id="sl-kwh" min="8" max="35" step="0.5" value="16">
+                    </div>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <div class="result-box free-mode">
+                <div class="rb-label purple" id="rb-label"></div>
+                <div class="rb-rows">
+                    <div class="rb-row"><span class="rb-row-label" id="rb-fuel-km-label"></span><span
+                            class="rb-row-value" id="rb-fuel-km-value">—</span></div>
+                    <hr class="rb-row-divider">
+                    <div class="rb-row"><span class="rb-row-label" id="rb-elec-km-label"></span><span
+                            class="rb-row-value" id="rb-elec-km-value">—</span></div>
+                    <hr class="rb-row-divider">
+                    <div class="rb-row"><span class="rb-row-label" id="rb-fuel-total-label"></span><span
+                            class="rb-row-value" id="rb-fuel-total-value">—</span></div>
+                    <hr class="rb-row-divider">
+                    <div class="rb-row"><span class="rb-row-label" id="rb-elec-total-label"></span><span
+                            class="rb-row-value" id="rb-elec-total-value">—</span></div>
+                    <hr class="rb-row-divider">
+                    <div class="rb-row"><span class="rb-row-label" id="rb-savings-label"></span><span
+                            class="rb-row-value" id="rb-savings-value">—</span></div>
+                    <hr class="rb-row-divider">
+                    <div class="rb-row"><span class="rb-row-label" id="rb-savings-pct-label"></span><span
+                            class="rb-row-value" id="rb-savings-pct-value">—</span></div>
+                    <div id="rb-annualcost-row" class="rb-annualcost-row" style="display:none;">
+                        <hr class="rb-row-divider">
+                        <div class="rb-row"><span class="rb-row-label" id="rb-annualcost-label"></span><span
+                                class="rb-row-value" id="rb-annualcost-value">—</span></div>
+                    </div>
+                </div>
+                <div class="rb-note" id="rb-note">—</div>
+            </div>
+
+            <hr class="section-divider">
+
+            <div id="options-section">
+                <div class="section-label" id="sec-options"></div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+
+                    <div class="accordion-item">
+                        <div class="check-item" id="chk-annualcost" onclick="toggleAnnualCost()">
+                            <div class="chk-box">✓</div><span id="chk-annualcost-label"></span>
+                        </div>
+                        <div class="acc-panel" id="panel-annualcost">
+                            <div class="section-label" id="sec-annual"></div>
+                            <div class="slider-group">
+                                <div class="slider-item">
+                                    <div class="slider-header"><span class="slider-name fuel-color"
+                                            id="sl-label-maintenance-fuel"></span>
+                                        <div class="slider-value-wrap"><span class="slider-value"
+                                                id="maintenance-fuel-display">—</span><button class="edit-btn"
+                                                onclick="openModal('maintenanceFuel')">✏</button></div>
+                                    </div><input type="range" class="fuel" id="sl-maintenance-fuel" min="0" max="4000"
+                                        step="50" value="800">
+                                </div>
+                                <div class="slider-item">
+                                    <div class="slider-header"><span class="slider-name elec-color"
+                                            id="sl-label-maintenance-elec"></span>
+                                        <div class="slider-value-wrap"><span class="slider-value"
+                                                id="maintenance-elec-display">—</span><button class="edit-btn"
+                                                onclick="openModal('maintenanceElec')">✏</button></div>
+                                    </div><input type="range" class="elec" id="sl-maintenance-elec" min="0" max="4000"
+                                        step="50" value="400">
+                                </div>
+                                <div class="slider-item">
+                                    <div class="slider-header"><span class="slider-name fuel-color"
+                                            id="sl-label-tax-fuel"></span>
+                                        <div class="slider-value-wrap"><span class="slider-value"
+                                                id="tax-fuel-display">—</span><button class="edit-btn"
+                                                onclick="openModal('taxFuel')">✏</button></div>
+                                    </div><input type="range" class="fuel" id="sl-tax-fuel" min="0" max="2000" step="10"
+                                        value="300">
+                                </div>
+                                <div class="slider-item">
+                                    <div class="slider-header"><span class="slider-name elec-color"
+                                            id="sl-label-tax-elec"></span>
+                                        <div class="slider-value-wrap"><span class="slider-value"
+                                                id="tax-elec-display">—</span><button class="edit-btn"
+                                                onclick="openModal('taxElec')">✏</button></div>
+                                    </div><input type="range" class="elec" id="sl-tax-elec" min="0" max="2000" step="10"
+                                        value="100">
+                                </div>
+                                <div class="slider-item" id="break-km-annual-item" style="display:none;">
+                                    <div class="slider-header"><span class="slider-name neutral-color"
+                                            id="sl-label-break-km-annual"></span>
+                                        <div class="slider-value-wrap"><span class="slider-value"
+                                                id="break-km-annual-display">—</span><button class="edit-btn"
+                                                onclick="openModal('breakKmAnnual')">✏</button></div>
+                                    </div><input type="range" class="neutral" id="sl-break-km-annual" min="5000"
+                                        max="50000" step="1000" value="15000">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="check-item" id="chk-purchase" onclick="toggleOption('purchase')">
+                            <div class="chk-box">✓</div><span id="chk-purchase-label"></span>
+                        </div>
+                        <div class="acc-panel" id="panel-purchase">
+                            <div class="section-label" id="sec-purchase"></div>
+                            <div class="slider-group">
+                                <div class="slider-item">
+                                    <div class="slider-header"><span class="slider-name fuel-color"
+                                            id="sl-label-purchase-fuel"></span>
+                                        <div class="slider-value-wrap"><span class="slider-value"
+                                                id="purchase-fuel-display">—</span><button class="edit-btn"
+                                                onclick="openModal('purchaseFuel')">✏</button></div>
+                                    </div><input type="range" class="fuel" id="sl-purchase-fuel" min="5000" max="100000"
+                                        step="500" value="25000">
+                                </div>
+                                <div class="slider-item">
+                                    <div class="slider-header"><span class="slider-name elec-color"
+                                            id="sl-label-purchase-elec"></span>
+                                        <div class="slider-value-wrap"><span class="slider-value"
+                                                id="purchase-elec-display">—</span><button class="edit-btn"
+                                                onclick="openModal('purchaseElec')">✏</button></div>
+                                    </div><input type="range" class="elec" id="sl-purchase-elec" min="5000" max="100000"
+                                        step="500" value="30000">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-panel" id="chart-panel">
+            <div>
+                <div class="chart-title" id="chart-title"></div>
+                <div class="chart-subtitle" id="chart-subtitle"></div>
+            </div>
+            <div class="chart-container"><canvas id="cost-chart"></canvas></div>
+        </div>
+    </div>
+
+    <script src="assets/js/i18n.js"></script>
+    <script src="assets/js/i18n_cost2km.js"></script>
+    <script src="assets/js/nav.js"></script>
+    <script src="assets/js/common.js"></script>
+    <script>
+        document.title = tC.pageTitle;
+        document.documentElement.lang = lang;
+        document.getElementById('guide-text').innerHTML = tC.guide;
+        document.getElementById('sec-mode').textContent = tC.secMode;
+        document.getElementById('mode-annual-label').textContent = tC.modeAnnual;
+        document.getElementById('mode-trip-label').textContent = tC.modeTrip;
+        document.getElementById('sec-distance').textContent = tC.secDistance;
+        document.getElementById('sec-prices').textContent = tC.secPrices;
+        document.getElementById('sl-label-fuel-price').textContent = tC.slFuelPrice;
+        document.getElementById('sl-label-elec-price').textContent = tC.slElecPrice;
+        document.getElementById('sec-consumption').textContent = tC.secConsumption;
+        document.getElementById('sl-label-kml').textContent = tC.slFuelConsumption;
+        document.getElementById('sl-label-kwh').textContent = tC.slElecConsumption;
+        document.getElementById('rb-label').textContent = tC.rbLabel;
+        document.getElementById('rb-fuel-km-label').textContent = tC.rbFuelKmLabel;
+        document.getElementById('rb-elec-km-label').textContent = tC.rbElecKmLabel;
+        document.getElementById('rb-fuel-total-label').textContent = tC.rbFuelTotalLabel;
+        document.getElementById('rb-elec-total-label').textContent = tC.rbElecTotalLabel;
+        document.getElementById('rb-savings-label').textContent = tC.rbSavingsLabel;
+        document.getElementById('rb-savings-pct-label').textContent = tC.rbSavingsPctLabel;
+        document.getElementById('rb-annualcost-label').textContent = tC.rbAnnualCostLabel;
+        document.getElementById('sec-options').textContent = tC.secOptions;
+        document.getElementById('chk-purchase-label').textContent = tC.chkPurchaseLabel;
+        document.getElementById('chk-annualcost-label').textContent = tC.chkAnnualCostLabel;
+        document.getElementById('sec-purchase').textContent = tC.secPurchase;
+        document.getElementById('sec-annual').textContent = tC.secAnnual;
+        document.getElementById('sl-label-purchase-fuel').textContent = tC.slPurchaseFuel;
+        document.getElementById('sl-label-purchase-elec').textContent = tC.slPurchaseElec;
+        document.getElementById('sl-label-maintenance-fuel').textContent = tC.slMaintenanceFuel;
+        document.getElementById('sl-label-maintenance-elec').textContent = tC.slMaintenanceElec;
+        document.getElementById('sl-label-tax-fuel').textContent = tC.slTaxFuel;
+        document.getElementById('sl-label-tax-elec').textContent = tC.slTaxElec;
+        document.getElementById('sl-label-break-km-annual').textContent = tC.slBreakKmAnnual;
+        document.getElementById('chart-title').textContent = tC.chartTitle;
+        document.getElementById('btn-ok').textContent = t.btnOk;
+        document.getElementById('btn-cancel').textContent = t.btnCancel;
+        document.querySelector('#pc-kml-city .pc-label').textContent = t.presetKmlCity;
+        document.querySelector('#pc-kml-mid .pc-label').textContent = t.presetKmlMid;
+        document.querySelector('#pc-kml-sport .pc-label').textContent = t.presetKmlSport;
+        document.querySelector('#pc-kwh-city .pc-label').textContent = t.presetKwhCity;
+        document.querySelector('#pc-kwh-extra .pc-label').textContent = t.presetKwhExtra;
+        document.querySelector('#pc-kwh-auto .pc-label').textContent = t.presetKwhAuto;
+
+        const { p1: fmtP1, p2: fmtP2, p3: fmtP3, int: fmtInt } = VT.fmt;
+        const STORAGE_KEY = 'volttool_cost2km_v1';
+        const defaults = {
+            mode: 'annual', kmAnno: 15000, kmTrip: 100,
+            fuelPrice: 1.65, elecPrice: 0.30, kml: 17, kwh100: 16,
+            optPurchase: false, optAnnualCost: false,
+            purchaseFuel: 25000, purchaseElec: 30000,
+            maintenanceFuel: 800, maintenanceElec: 400, taxFuel: 300, taxElec: 100,
+        };
+        const state = VT.loadState(STORAGE_KEY, defaults);
+        if (state.optAnnualcost !== undefined) {
+            state.optAnnualCost = state.optAnnualcost;
+        } else if (state.optBreakeven !== undefined) {
+            state.optAnnualCost = state.optBreakeven;
+        }
+        VT.registerAppState(state, () => {
+            updateUI();
+            updateChart();
+            VT.saveState(STORAGE_KEY, state);
+        });
+
+        const refs = {
+            distance: document.getElementById('sl-distance'),
+            breakKmAnnual: document.getElementById('sl-break-km-annual'),
+            fuelPrice: document.getElementById('sl-fuel-price'),
+            elecPrice: document.getElementById('sl-elec-price'),
+            kml: document.getElementById('sl-kml'),
+            kwh: document.getElementById('sl-kwh'),
+            purchaseFuel: document.getElementById('sl-purchase-fuel'),
+            purchaseElec: document.getElementById('sl-purchase-elec'),
+            maintenanceFuel: document.getElementById('sl-maintenance-fuel'),
+            maintenanceElec: document.getElementById('sl-maintenance-elec'),
+            taxFuel: document.getElementById('sl-tax-fuel'),
+            taxElec: document.getElementById('sl-tax-elec'),
+        };
+
+        function createChart(type) {
+            const line = type === 'line';
+            return new Chart(document.getElementById('cost-chart').getContext('2d'), {
+                type,
+                data: { labels: [], datasets: [] },
+                options: {
+                    responsive: true, maintainAspectRatio: false, animation: { duration: 150 },
+                    interaction: line ? { mode: 'index', intersect: false } : undefined,
+                    plugins: {
+                        legend: {
+                            display: line,
+                            labels: { color: '#9aa0b0', font: { family: 'DM Mono', size: 11 }, boxWidth: 12 },
+                        },
+                        tooltip: {
+                            backgroundColor: '#1e2127', borderColor: '#2a2d35', borderWidth: 1,
+                            titleColor: '#e8eaf0', bodyColor: '#9aa0b0',
+                            callbacks: {
+                                title: line ? items => tC.tooltipYear(fmtInt.format(items[0].parsed.x)) : undefined,
+                                label: c => line
+                                    ? ` ${c.dataset.label}: ${fmtP2.format(c.parsed.y)} €`
+                                    : ` ${c.label}: ${fmtP2.format(c.parsed.y)} €`,
+                            },
+                        },
+                    },
+                    scales: {
+                        x: line ? {
+                            type: 'linear',
+                            min: 0,
+                            ticks: {
+                                color: '#6b7080',
+                                font: { family: 'DM Mono', size: 10 },
+                                callback: v => fmtInt.format(v),
+                            },
+                            grid: { color: '#1e2127' },
+                            title: { display: true, text: tC.chartAxisYears, color: '#6b7080', font: { family: 'DM Mono', size: 11 } },
+                        } : {
+                            ticks: { color: '#9aa0b0', font: { family: 'DM Mono', size: 11 } },
+                            grid: { display: false },
+                            title: { display: true, text: tC.chartAxisVehicle, color: '#6b7080', font: { family: 'DM Mono', size: 11 } },
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: '#6b7080',
+                                font: { family: 'DM Mono', size: 10 },
+                                callback: v => fmtInt.format(v) + ' €',
+                            },
+                            grid: { color: '#2a2d35' },
+                            title: {
+                                display: true,
+                                text: line ? tC.chartAxisCumulative : tC.chartAxis,
+                                color: '#6b7080',
+                                font: { family: 'DM Mono', size: 11 },
+                            },
+                        },
+                    },
+                },
+            });
+        }
+
+        let chart = createChart('bar');
+
+        function setDistanceSlider() {
+            const annual = state.mode === 'annual';
+            refs.distance.min = annual ? 5000 : 5;
+            refs.distance.max = annual ? 50000 : 2000;
+            refs.distance.step = annual ? 1000 : 5;
+            refs.distance.value = annual ? state.kmAnno : state.kmTrip;
+        }
+
+        function setMode(mode) {
+            state.mode = mode;
+            document.getElementById('mode-annual').className = 'mode-btn' + (mode === 'annual' ? ' active-free' : '');
+            document.getElementById('mode-trip').className = 'mode-btn' + (mode === 'trip' ? ' active-free' : '');
+            document.getElementById('distance-label').textContent = mode === 'annual' ? tC.slKmAnnual : tC.slKmTrip;
+            document.getElementById('break-km-annual-item').style.display = mode === 'trip' ? '' : 'none';
+            document.getElementById('options-section').style.display = mode === 'trip' ? 'none' : '';
+            if (modalConfig) {
+                modalConfig.distance.min = mode === 'annual' ? 5000 : 5;
+                modalConfig.distance.max = mode === 'annual' ? 50000 : 2000;
+                modalConfig.distance.step = mode === 'annual' ? 1000 : 5;
+            }
+            setDistanceSlider();
+            updateUI();
+            updateChart();
+            VT.saveState(STORAGE_KEY, state);
+        }
+
+        function toggleAnnualCost() {
+            state.optAnnualCost = !state.optAnnualCost;
+            VT.applyAccordion('annualcost', state.optAnnualCost);
+            updateUI();
+            updateChart();
+            VT.saveState(STORAGE_KEY, state);
+        }
+
+        function calculateBreakeven() {
+            const purchaseDiff = state.purchaseElec - state.purchaseFuel;
+            const annualFixedDiff = (state.maintenanceElec + state.taxElec) -
+                (state.maintenanceFuel + state.taxFuel);
+            const fuelKm = state.fuelPrice / state.kml;
+            const elecKm = state.elecPrice * state.kwh100 / 100;
+            const effectiveSavings = fuelKm - elecKm - annualFixedDiff / state.kmAnno;
+
+            if (purchaseDiff <= 0) return { type: 'immediate', distance: 0, years: 0 };
+            if (effectiveSavings <= 0) return { type: 'unavailable', distance: null, years: null };
+
+            const distance = purchaseDiff / effectiveSavings;
+            return { type: 'finite', distance, years: distance / state.kmAnno };
+        }
+
+        function updateUI() {
+            if (state.mode === 'annual') {
+                state.kmAnno = parseFloat(refs.distance.value);
+                refs.breakKmAnnual.value = state.kmAnno;
+            } else {
+                state.kmTrip = parseFloat(refs.distance.value);
+                state.kmAnno = parseFloat(refs.breakKmAnnual.value);
+            }
+            state.fuelPrice = parseFloat(refs.fuelPrice.value);
+            state.elecPrice = parseFloat(refs.elecPrice.value);
+            state.kml = parseFloat(refs.kml.value);
+            state.kwh100 = parseFloat(refs.kwh.value);
+            state.purchaseFuel = parseFloat(refs.purchaseFuel.value);
+            state.purchaseElec = parseFloat(refs.purchaseElec.value);
+            state.maintenanceFuel = parseFloat(refs.maintenanceFuel.value);
+            state.maintenanceElec = parseFloat(refs.maintenanceElec.value);
+            state.taxFuel = parseFloat(refs.taxFuel.value);
+            state.taxElec = parseFloat(refs.taxElec.value);
+
+            Object.values(refs).forEach(VT.updateTrack);
+
+            const distance = state.mode === 'annual' ? state.kmAnno : state.kmTrip;
+            const fuelKm = state.fuelPrice / state.kml;
+            const elecKm = state.elecPrice * state.kwh100 / 100;
+            const fuelTotal = fuelKm * distance;
+            const elecTotal = elecKm * distance;
+            const savings = fuelTotal - elecTotal;
+            const savingsPct = fuelTotal > 0 ? savings / fuelTotal * 100 : 0;
+
+            document.getElementById('distance-display').textContent = `${fmtInt.format(distance)} ${state.mode === 'annual' ? tC.unitAnnual : tC.unitTrip}`;
+            document.getElementById('fuel-price-display').textContent = `${fmtP3.format(state.fuelPrice)} €/L`;
+            document.getElementById('elec-price-display').textContent = `${fmtP3.format(state.elecPrice)} €/kWh`;
+            document.getElementById('kml-display').textContent = `${fmtP1.format(state.kml)} km/L`;
+            document.getElementById('kwh-display').textContent = `${fmtP1.format(state.kwh100)} kWh/100 km`;
+            document.getElementById('purchase-fuel-display').textContent = `${fmtInt.format(state.purchaseFuel)} €`;
+            document.getElementById('purchase-elec-display').textContent = `${fmtInt.format(state.purchaseElec)} €`;
+            document.getElementById('maintenance-fuel-display').textContent = `${fmtInt.format(state.maintenanceFuel)} €/anno`;
+            document.getElementById('maintenance-elec-display').textContent = `${fmtInt.format(state.maintenanceElec)} €/anno`;
+            document.getElementById('tax-fuel-display').textContent = `${fmtInt.format(state.taxFuel)} €/anno`;
+            document.getElementById('tax-elec-display').textContent = `${fmtInt.format(state.taxElec)} €/anno`;
+            document.getElementById('break-km-annual-display').textContent = `${fmtInt.format(state.kmAnno)} km`;
+
+            document.getElementById('rb-fuel-km-value').textContent = `${fmtP3.format(fuelKm)} €/km`;
+            document.getElementById('rb-elec-km-value').textContent = `${fmtP3.format(elecKm)} €/km`;
+            document.getElementById('rb-fuel-total-value').textContent = `${fmtP2.format(fuelTotal)} €`;
+            document.getElementById('rb-elec-total-value').textContent = `${fmtP2.format(elecTotal)} €`;
+            document.getElementById('rb-savings-value').textContent = `${fmtP2.format(Math.abs(savings))} €`;
+            document.getElementById('rb-savings-pct-value').textContent = `${fmtP1.format(Math.abs(savingsPct))} %`;
+            document.getElementById('rb-note').textContent = savings > 0
+                ? tC.savingsElec(fmtP2.format(savings))
+                : savings < 0 ? tC.savingsFuel(fmtP2.format(-savings)) : tC.savingsZero;
+
+            const breakRow = document.getElementById('rb-annualcost-row');
+            breakRow.style.display = state.mode === 'annual' && state.optPurchase ? '' : 'none';
+            if (state.optAnnualCost) {
+                let breakEvenText;
+                if (!state.optPurchase) {
+                    breakEvenText = tC.breakEvenPurchaseDisabled;
+                } else {
+                    const breakeven = calculateBreakeven();
+                    if (breakeven.type === 'immediate') breakEvenText = tC.breakEvenImmediate;
+                    else if (breakeven.type === 'unavailable') breakEvenText = tC.breakEvenUnavailable;
+                    else breakEvenText = tC.breakEvenNote(fmtInt.format(Math.round(breakeven.distance)));
+                }
+                document.getElementById('rb-annualcost-value').textContent = breakEvenText;
+            } else {
+                document.getElementById('rb-annualcost-value').textContent = tC.breakEvenDisabled;
+            }
+        }
+
+        function updateChart() {
+            const distance = state.mode === 'annual' ? state.kmAnno : state.kmTrip;
+            const fuelKm = state.fuelPrice / state.kml;
+            const elecKm = state.elecPrice * state.kwh100 / 100;
+            const fuelOperating = fuelKm * distance;
+            const elecOperating = elecKm * distance;
+            const desiredType = state.mode === 'annual' && state.optPurchase ? 'line' : 'bar';
+            const includeAnnualCost = state.mode === 'annual' && state.optAnnualCost;
+
+            if (chart.config.type !== desiredType) {
+                chart.destroy();
+                chart = createChart(desiredType);
+            }
+
+            if (desiredType === 'line') {
+                const maintenanceFuel = state.optAnnualCost ? state.maintenanceFuel : 0;
+                const maintenanceElec = state.optAnnualCost ? state.maintenanceElec : 0;
+                const taxFuel = state.optAnnualCost ? state.taxFuel : 0;
+                const taxElec = state.optAnnualCost ? state.taxElec : 0;
+                const annualFuel = fuelKm * state.kmAnno + maintenanceFuel + taxFuel;
+                const annualElec = elecKm * state.kmAnno + maintenanceElec + taxElec;
+                const breakeven = state.optAnnualCost ? calculateBreakeven() : null;
+                const xMin = 1;
+                const xMax = 15;
+                const fuelPoints = [];
+                const elecPoints = [];
+
+                for (let year = xMin; year <= xMax; year++) {
+                    fuelPoints.push({ x: year, y: state.purchaseFuel + annualFuel * year });
+                    elecPoints.push({ x: year, y: state.purchaseElec + annualElec * year });
+                }
+
+                chart.data.datasets = [
+                    {
+                        label: tC.dsFuel,
+                        data: fuelPoints,
+                        borderColor: '#f5a623',
+                        backgroundColor: '#f5a623',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        tension: 0,
+                    },
+                    {
+                        label: tC.dsElec,
+                        data: elecPoints,
+                        borderColor: '#4fc3f7',
+                        backgroundColor: '#4fc3f7',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        tension: 0,
+                    },
+                ];
+                chart.options.scales.x.min = xMin;
+                chart.options.scales.x.max = xMax;
+                chart.options.plugins.legend.display = true;
+                document.getElementById('chart-title').textContent = tC.chartTitleLine;
+                document.getElementById('chart-subtitle').textContent = tC.chartSubtitleYears;
+            } else {
+                chart.data.labels = [tC.dsFuel, tC.dsElec];
+                chart.options.scales.x.stacked = includeAnnualCost;
+                chart.options.scales.y.stacked = includeAnnualCost;
+                chart.options.plugins.legend.display = includeAnnualCost;
+
+                if (includeAnnualCost) {
+                    chart.data.datasets = [
+                        {
+                            label: tC.dsOperating,
+                            data: [fuelOperating, elecOperating],
+                            backgroundColor: '#a8e6a3',
+                            borderWidth: 0,
+                            borderRadius: 6,
+                            stack: 'cost',
+                        },
+                        {
+                            label: tC.dsMaintenance,
+                            data: [
+                                state.maintenanceFuel * annualFactor,
+                                state.maintenanceElec * annualFactor,
+                            ],
+                            backgroundColor: '#c084fc',
+                            borderWidth: 0,
+                            borderRadius: 6,
+                            stack: 'cost',
+                        },
+                        {
+                            label: tC.dsTax,
+                            data: [
+                                state.taxFuel * annualFactor,
+                                state.taxElec * annualFactor,
+                            ],
+                            backgroundColor: '#f87171',
+                            borderWidth: 0,
+                            borderRadius: 6,
+                            stack: 'cost',
+                        },
+                    ];
+                    document.getElementById('chart-title').textContent = tC.chartTitleBreakEven;
+                } else {
+                    chart.data.datasets = [{
+                        data: [fuelOperating, elecOperating],
+                        backgroundColor: ['#f5a623', '#4fc3f7'],
+                        borderWidth: 0,
+                        borderRadius: 6,
+                    }];
+                    document.getElementById('chart-title').textContent = tC.chartTitle;
+                }
+
+                document.getElementById('chart-subtitle').textContent = tC.chartSubtitle(
+                    `${fmtInt.format(distance)} ${state.mode === 'annual' ? tC.unitAnnual : tC.unitTrip}`
+                );
+            }
+
+            chart.update();
+        }
+
+        window.applyPresetHandler = (field, value) => {
+            if (field === 'kml') { state.kml = value; refs.kml.value = value; }
+            if (field === 'kwh') { state.kwh100 = value; refs.kwh.value = value; }
+            updateUI();
+            updateChart();
+            VT.saveState(STORAGE_KEY, state);
+        };
+
+        document.getElementById('pc-kml-city').onclick = () => applyPreset('kml', 21);
+        document.getElementById('pc-kml-mid').onclick = () => applyPreset('kml', 17);
+        document.getElementById('pc-kml-sport').onclick = () => applyPreset('kml', 12);
+        document.getElementById('pc-kwh-city').onclick = () => applyPreset('kwh', 12);
+        document.getElementById('pc-kwh-extra').onclick = () => applyPreset('kwh', 16);
+        document.getElementById('pc-kwh-auto').onclick = () => applyPreset('kwh', 20);
+
+        function persist() {
+            VT.saveState(STORAGE_KEY, state);
+        }
+
+        const modalConfig = {
+            distance: { title: tC.modalTitleDistance, desc: tC.modalDescDistance, min: state.mode === 'annual' ? 5000 : 5, max: state.mode === 'annual' ? 50000 : 2000, step: state.mode === 'annual' ? 1000 : 5, getValue: () => state.mode === 'annual' ? state.kmAnno : state.kmTrip, onConfirm: value => { if (state.mode === 'annual') state.kmAnno = value; else state.kmTrip = value; setDistanceSlider(); updateUI(); updateChart(); persist(); } },
+            fuelPrice: { title: tC.modalTitleFuelPrice, desc: tC.modalDescFuelPrice, min: 0.5, max: 3.5, step: 0.01, getValue: () => state.fuelPrice, onConfirm: value => { state.fuelPrice = value; refs.fuelPrice.value = value; updateUI(); updateChart(); persist(); } },
+            elecPrice: { title: tC.modalTitleElecPrice, desc: tC.modalDescElecPrice, min: 0.05, max: 0.8, step: 0.01, getValue: () => state.elecPrice, onConfirm: value => { state.elecPrice = value; refs.elecPrice.value = value; updateUI(); updateChart(); persist(); } },
+            kml: { title: tC.modalTitleKml, desc: tC.modalDescKml, min: 4, max: 30, step: 0.5, getValue: () => state.kml, onConfirm: value => { state.kml = value; refs.kml.value = value; updateUI(); updateChart(); persist(); } },
+            kwh: { title: tC.modalTitleKwh, desc: tC.modalDescKwh, min: 8, max: 35, step: 0.5, getValue: () => state.kwh100, onConfirm: value => { state.kwh100 = value; refs.kwh.value = value; updateUI(); updateChart(); persist(); } },
+            purchaseFuel: { title: tC.modalTitlePurchaseFuel, desc: tC.modalDescPurchaseFuel, min: 5000, max: 100000, step: 500, getValue: () => state.purchaseFuel, onConfirm: value => { state.purchaseFuel = value; refs.purchaseFuel.value = value; updateUI(); updateChart(); persist(); } },
+            purchaseElec: { title: tC.modalTitlePurchaseElec, desc: tC.modalDescPurchaseElec, min: 5000, max: 100000, step: 500, getValue: () => state.purchaseElec, onConfirm: value => { state.purchaseElec = value; refs.purchaseElec.value = value; updateUI(); updateChart(); persist(); } },
+            maintenanceFuel: { title: tC.modalTitleMaintenanceFuel, desc: tC.modalDescMaintenanceFuel, min: 0, max: 4000, step: 50, getValue: () => state.maintenanceFuel, onConfirm: value => { state.maintenanceFuel = value; refs.maintenanceFuel.value = value; updateUI(); updateChart(); persist(); } },
+            maintenanceElec: { title: tC.modalTitleMaintenanceElec, desc: tC.modalDescMaintenanceElec, min: 0, max: 4000, step: 50, getValue: () => state.maintenanceElec, onConfirm: value => { state.maintenanceElec = value; refs.maintenanceElec.value = value; updateUI(); updateChart(); persist(); } },
+            taxFuel: { title: tC.modalTitleTaxFuel, desc: tC.modalDescTaxFuel, min: 0, max: 2000, step: 10, getValue: () => state.taxFuel, onConfirm: value => { state.taxFuel = value; refs.taxFuel.value = value; updateUI(); updateChart(); persist(); } },
+            taxElec: { title: tC.modalTitleTaxElec, desc: tC.modalDescTaxElec, min: 0, max: 2000, step: 10, getValue: () => state.taxElec, onConfirm: value => { state.taxElec = value; refs.taxElec.value = value; updateUI(); updateChart(); persist(); } },
+            breakKmAnnual: { title: tC.modalTitleBreakKmAnnual, desc: tC.modalDescBreakKmAnnual, min: 5000, max: 50000, step: 1000, getValue: () => state.kmAnno, onConfirm: value => { state.kmAnno = value; refs.breakKmAnnual.value = value; updateUI(); updateChart(); persist(); } },
+        };
+        VT.setModalConfig(modalConfig);
+
+        Object.values(refs).forEach(el => el.addEventListener('input', () => {
+            updateUI();
+            updateChart();
+            VT.saveState(STORAGE_KEY, state);
+        }));
+
+        setMode(state.mode);
+        VT.applyAccordion('purchase', state.optPurchase);
+        VT.applyAccordion('annualcost', state.optAnnualCost);
+        updateUI();
+        updateChart();
+    </script>
+</body>
+
+</html>
